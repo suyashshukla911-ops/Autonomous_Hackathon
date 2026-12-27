@@ -1,78 +1,39 @@
-# Document Classifier & Discrepancy Detector (Agentic AI)
+# Document Classifier & Discrepancy Detector
 
-## Problem Statement
-This project addresses **Problem Statement 4 – Document Classifier + Discrepancy Detector** from the Autonomous Hacks Online Agentic Hackathon.
+I built this solo for Problem Statement 4 at the Autonomous Hacks Online Agentic Hackathon. The project placed in the top 40 of 700.
 
-The objective is to analyze multiple documents, summarize them, compare their contents, detect inconsistencies or contradictions, and finally produce an alignment score with a clear explanation.
+The Python prototype compares short document summaries, flags potential mismatches and explains a rule-based alignment score. It does not train a classifier or measure prediction accuracy.
 
----
+## Run the sample
 
-## Solution Overview
-We built an **agentic AI system** that processes documents through a **multi-step autonomous workflow**.  
-Each step is handled by a dedicated agent, ensuring modularity, explainability, and scalability.
+Use Python 3.10 or later from the repository root.
 
-Unlike traditional text-based systems, our solution accepts **real documents (PDFs / images)** and uses **OCR** to extract content before analysis.
+~~~sh
+python -m venv .venv
+~~~
 
----
+Activate the environment with .venv\Scripts\Activate.ps1 in PowerShell or source .venv/bin/activate in Bash. Then run the following commands.
 
-## Agentic Workflow Architecture
+~~~sh
+python -m pip install -r requirements.txt
+python main.py
+~~~
 
-1. **OCR Agent**
-   - Accepts PDF or image documents
-   - Extracts readable text using OCR and PDF parsing
-   - Handles scanned and real-world documents
+The entry point resolves sample1.pdf, sample2.pdf and sample3.pdf relative to main.py. All five helper modules live beside it. No uploads folder, API key or external model is required.
 
-2. **Summarization Agent**
-   - Summarizes each document independently
-   - Handles empty or unreadable documents safely
+With the bundled files, the third PDF has no extractable text. The program flags its two pairwise comparisons and returns 40% alignment. This demonstrates the missing-content rule. It does not prove that the underlying documents contradict each other.
 
-3. **Comparison Agent**
-   - Compares summaries across documents
-   - Identifies common themes and overlapping concepts
+## Try other documents
 
-4. **Discrepancy Detection Agent**
-   - Detects missing content, topic mismatches, and inconsistencies
-   - Flags unreadable or significantly different documents
+Replace the documents list in main.py with paths to three to five local files. Keep filenames and capitalization intact. Use PDFs with selectable text or PNG and JPEG images. Image input also needs the Tesseract executable on PATH. For scanned PDFs, convert pages to images first.
 
-5. **Alignment & Explanation Agent**
-   - Computes an alignment score (0–100%)
-   - Generates a human-readable explanation of the result
+## How it works
 
----
+1. pdfplumber reads PDF text. Pillow and pytesseract handle image files.
+2. The summarizer normalizes whitespace and keeps up to five sentences per document.
+3. The discrepancy module compares each pair for missing text, a length difference greater than 300 characters or limited word overlap.
+4. The score starts at 100. Each flag subtracts 20 points. No shared nonempty passage subtracts another 20. The result is bounded between 0 and 100.
 
-## Why This Is Agentic
-- Multi-step reasoning pipeline
-- Each agent performs a specific autonomous task
-- State flows from one agent to the next
-- Handles edge cases such as unreadable documents
-- Produces explainable outputs, not black-box results
+These checks can miss conflicting numbers or equivalent wording. Review the original documents before relying on the output.
 
----
-
-## Input
-- 3 to 5 documents (PDF or image format)
-
-## Output
-- Individual document summaries
-- Detected discrepancies
-- Alignment score (percentage)
-- Explanation of alignment result
-
----
-
-## Tech Stack
-- Python
-- pytesseract (OCR)
-- pdfplumber
-- Pillow
-- Regex-based NLP processing
-
----
-
-## How to Run
-
-1. Place documents inside the `uploads/` folder
-2. Update document names in `main.py`
-3. Run the project:
-   ```bash
-   python main.py
+[Watch the recorded demo](Autonomous%20Hackathon.mp4)

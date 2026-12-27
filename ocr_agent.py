@@ -1,7 +1,7 @@
 import pytesseract
 from PIL import Image
 import pdfplumber
-import os
+from pathlib import Path
 
 def extract_text_from_image(image_path):
     image = Image.open(image_path)
@@ -18,12 +18,12 @@ def extract_text_from_pdf(pdf_path):
 
     return text
 def ocr_agent(file_path):
-    file_path = file_path.lower()
+    suffix = Path(file_path).suffix.lower()
 
-    if file_path.endswith((".png", ".jpg", ".jpeg")):
+    if suffix in (".png", ".jpg", ".jpeg"):
         return extract_text_from_image(file_path)
 
-    elif file_path.endswith(".pdf"):
+    elif suffix == ".pdf":
         return extract_text_from_pdf(file_path)
 
     else:
